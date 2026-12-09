@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Zeke's Minecraft Channel</title>
+<meta name="claude:search" content="Panel sederhana untuk server Minecraft Java di Aternos (z3ksvyy.aternos.me). Latar putih dengan kotak hitam bergerak. Pengunjung mengisi nama dulu, lalu melihat status online, jumlah pemain, grafik pemain, info server, daftar pemain, cara bergabung dengan animasi blok retak, dan aturan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+  --text:#000; --muted:#555; --on:#1a8f2b; --off:#c62d1f; --focus:#e08a00;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--text);font:400 17px/1.6 "Nunito",system-ui,sans-serif;min-height:100vh}
+#bits{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:0 20px 56px}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,8vw,52px);margin:44px 0 8px}
+h2{font-size:22px;margin:0 0 12px}
+.sub{color:var(--muted);margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:26px;margin-bottom:26px}
+.card{position:relative;overflow:hidden;background:#fff;border:2px solid #000;box-shadow:6px 6px 0 #000;padding:20px}
+.full{grid-column:1/-1}
+.status{display:flex;align-items:center;gap:12px;font-family:"Pixelify Sans",monospace;font-size:26px;font-weight:700}
+.dot{width:16px;height:16px;background:var(--muted);flex:none}
+.status.on .dot{background:var(--on)}
+.status.off .dot{background:var(--off)}
+.detail{color:var(--muted);margin:6px 0 0}
+.ip{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ip code{flex:1 1 220px;font:600 18px "Pixelify Sans",monospace;border:2px solid #000;padding:10px 12px;overflow-x:auto;white-space:nowrap}
+button,.btn{font:700 16px "Nunito",sans-serif;background:#000;color:#fff;border:2px solid #000;border-radius:0;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:#fff;color:#000}
+.btn.alt{background:#fff;color:#000}
+.btn.alt:hover{background:#000;color:#fff}
+.link{background:none;color:#000;border:0;padding:0;font-size:15px;text-decoration:underline}
+.link:hover{background:none;color:var(--muted)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+ol,ul{margin:0;padding-left:22px}
+li{margin:6px 0}
+.note{font-size:15px;color:var(--muted);margin:12px 0 0}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;margin:0}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;overflow-wrap:anywhere}
+.bar{height:20px;border:2px solid #000;margin:8px 0}
+.bar i{display:block;height:100%;width:0;background:#000;transition:width .5s}
+.big{font:700 34px "Pixelify Sans",monospace;line-height:1}
+#spark{width:100%;height:56px;border-bottom:2px solid #000;display:block;margin-top:10px}
+.pl{list-style:none;padding:0}
+.pl li{display:flex;gap:10px;align-items:center}
+.pl b{width:26px;height:26px;background:#000;color:#fff;display:grid;place-items:center;font:700 14px "Pixelify Sans",monospace}
+#crack{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.gate{position:fixed;inset:0;z-index:10;background:rgba(255,255,255,.97);display:grid;place-items:center;padding:20px}
+.gate[hidden]{display:none}
+.gate .card{width:100%;max-width:400px}
+.gate input{width:100%;font:600 18px "Nunito",sans-serif;border:2px solid #000;padding:10px 12px;margin:12px 0 4px;border-radius:0}
+.err{color:var(--off);min-height:24px;margin:0 0 8px;font-size:15px}
+</style>
+</head>
+<body>
+<canvas id="bits" aria-hidden="true"></canvas>
+
+<div id="gate" class="gate" hidden>
+  <div class="card">
+    <h2>Masukkan nama</h2>
+    <p class="detail">Isi nama Minecraft atau nama panggilanmu untuk membuka halaman ini.</p>
+    <input id="nm" type="text" maxlength="20" autocomplete="off" placeholder="Nama kamu" aria-label="Nama">
+    <p id="nerr" class="err" role="alert"></p>
+    <button id="go" type="button">Masuk</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1>Zeke's Minecraft Channel</h1>
+  <p class="sub"><span id="hi"></span> <button id="chg" class="link" type="button" hidden>Ganti nama</button></p>
+
+  <div class="grid">
+    <section class="card full" aria-live="polite">
+      <div id="status" class="status"><span class="dot"></span><span id="stext">Mengecek status…</span></div>
+      <p id="sdetail" class="detail"></p>
+      <div class="ip">
+        <code id="ip">z3ksvyy.aternos.me</code>
+        <button id="copy" type="button">Salin alamat</button>
+      </div>
+      <div class="row">
+        <a class="btn alt" href="https://aternos.org/servers/" target="_blank" rel="noopener">Nyalakan server</a>
+        <button id="refresh" class="btn alt" type="button">Cek ulang</button>
+      </div>
+      <p class="note">Aternos mematikan server kalau kosong. Hanya pemilik akun yang bisa menyalakannya lewat tombol di atas.</p>
+    </section>
+
+    <section class="card">
+      <canvas id="crack" aria-hidden="true"></canvas>
+      <h2>Cara bergabung</h2>
+      <ol>
+        <li>Buka Minecraft Java Edition, pilih Multiplayer.</li>
+        <li>Klik Add Server.</li>
+        <li>Isi alamat dengan <strong>z3ksvyy.aternos.me</strong>, lalu Done.</li>
+        <li>Pastikan statusnya online, lalu klik Join Server.</li>
+      </ol>
+      <p class="note">Kalau muncul “Can’t connect”, server mungkin masih mati atau sedang antre di Aternos.</p>
+    </section>
+
+    <section class="card">
+      <h2>Kapasitas pemain</h2>
+      <div class="big"><span id="u-n">0</span> / <span id="u-max">-</span></div>
+      <div class="bar" role="progressbar" aria-label="Kapasitas pemain"><i id="u-bar"></i></div>
+      <svg id="spark" viewBox="0 0 240 56" preserveAspectRatio="none" aria-hidden="true"><polyline id="u-line" fill="none" stroke="#000" stroke-width="2" points=""/></svg>
+      <p id="u-note" class="note">Mengumpulkan data…</p>
+      <p class="note">RAM dan CPU server tidak bisa dibaca dari luar. Lihat langsung di dashboard Aternos.</p>
+    </section>
+
+    <section class="card">
+      <h2>Info server</h2>
+      <dl class="kv">
+        <dt>Versi</dt><dd id="i-ver">-</dd>
+        <dt>Software</dt><dd id="i-soft">-</dd>
+        <dt>MOTD</dt><dd id="i-motd">-</dd>
+        <dt>Host</dt><dd id="i-host">z3ksvyy.aternos.me</dd>
+        <dt>Port</dt><dd id="i-port">-</dd>
+      </dl>
+      <dl class="kv" id="extra" style="margin-top:14px"></dl>
+    </section>
+
+    <section class="card">
+      <h2>Pemain online</h2>
+      <ul id="plist" class="pl"></ul>
+      <p id="pnote" class="note">Belum ada data.</p>
+    </section>
+
+    <section class="card full">
+      <h2>Aturan server</h2>
+      <ul>
+        <li>Jangan merusak atau mencuri bangunan pemain lain.</li>
+        <li>Dilarang pakai cheat atau mod curang.</li>
+        <li>Bicara yang sopan di chat.</li>
+        <li>Tanya dulu sebelum mengambil barang di peti orang lain.</li>
+      </ul>
+      <p class="note">Ubah aturan ini langsung di file HTML sesuai server kamu.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+/* ===== PENGATURAN: ubah di sini ===== */
+var CONFIG={
+  host:"z3ksvyy.aternos.me",
+  logUrl:"",   /* tempel URL Web App Google Apps Script di sini agar nama tersimpan */
+  extra:[["Admin","Zeke"],["Edisi","Java"],["Hosting","Aternos (gratis)"]]
+};
+/* ==================================== */
+
+/* Latar: kotak hitam kecil yang melayang */
+(function(){
+  var cv=document.getElementById("bits"),cx=cv.getContext("2d"),W,H,bits=[],dpr=Math.min(devicePixelRatio||1,2),
+      still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function make(){
+    var s=[4,6,8,12][Math.floor(Math.random()*4)],a=Math.random()*Math.PI*2,v=.15+Math.random()*.5;
+    return {x:Math.random()*W,y:Math.random()*H,s:s,dx:Math.cos(a)*v,dy:Math.sin(a)*v-.12,o:.25+Math.random()*.75,bl:Math.random()<.25,t:Math.random()*6};
+  }
+  function size(){
+    W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+    var n=Math.round(Math.min(110,Math.max(40,W*H/14000)));bits=[];for(var i=0;i<n;i++)bits.push(make());draw(0);
+  }
+  function draw(dt){
+    cx.clearRect(0,0,W,H);cx.fillStyle="#000";
+    bits.forEach(function(b){
+      b.x+=b.dx*dt;b.y+=b.dy*dt;b.t+=dt*.03;
+      if(b.x<-20)b.x=W+10;if(b.x>W+20)b.x=-10;if(b.y<-20)b.y=H+10;if(b.y>H+20)b.y=-10;
+      cx.globalAlpha=b.bl?b.o*(.5+.5*Math.sin(b.t)):b.o;
+      cx.fillRect(Math.round(b.x),Math.round(b.y),b.s,b.s);
+    });
+    cx.globalAlpha=1;
+  }
+  var last=0;
+  function loop(ts){var dt=Math.min((ts-last)/16.67||1,3);last=ts;draw(dt);requestAnimationFrame(loop)}
+  addEventListener("resize",size);size();if(!still)requestAnimationFrame(loop);
+})();
+
+/* Efek blok retak lalu pecah di kartu "Cara bergabung" */
+(function(){
+  var cv=document.getElementById("crack"),box=cv.parentElement,c=cv.getContext("2d"),C=6,
+      dpr=Math.min(devicePixelRatio||1,2),w,h,segs=[],parts=[],
+      still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function gen(){
+    w=box.clientWidth;h=box.clientHeight;cv.width=w*dpr;cv.height=h*dpr;c.setTransform(dpr,0,0,dpr,0,0);
+    var cols=Math.floor(w/C),rows=Math.floor(h/C);segs=[];
+    var sx=Math.floor(cols*(.35+Math.random()*.3)),sy=Math.floor(rows*(.35+Math.random()*.3));
+    for(var a=0;a<9;a++){
+      var ang=a/9*Math.PI*2+Math.random()*.6,x=sx,y=sy,len=8+Math.floor(Math.random()*Math.max(cols,rows)*.5);
+      for(var s=0;s<len;s++){
+        ang+=(Math.random()-.5)*.9;x+=Math.cos(ang)*1.2;y+=Math.sin(ang)*1.2;
+        var gx=Math.round(x),gy=Math.round(y);
+        if(gx<0||gy<0||gx>=cols||gy>=rows)break;
+        segs.push([gx,gy,s+Math.random()]);
+      }
+    }
+    segs.sort(function(p,q){return p[2]-q[2]});
+    if(still)draw(.5);
+  }
+  function draw(stage){
+    c.clearRect(0,0,w,h);c.fillStyle="rgba(0,0,0,.4)";
+    var n=Math.floor(segs.length*stage);
+    for(var i=0;i<n;i++)c.fillRect(segs[i][0]*C,segs[i][1]*C,C,C);
+  }
+  function burst(){
+    parts=[];
+    for(var i=0;i<50;i++)parts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*4,vy:-Math.random()*3,s:C*(.6+Math.random())});
+  }
+  var T0=performance.now(),CRACK=7000,BURST=900,REST=700,done=false;
+  function loop(ts){
+    var t=(ts-T0)%(CRACK+BURST+REST);
+    if(t<CRACK){done=false;draw(Math.floor(t/CRACK*10)/10)}
+    else if(t<CRACK+BURST){
+      if(!done){burst();done=true}
+      var k=(t-CRACK)/BURST;c.clearRect(0,0,w,h);c.fillStyle="#000";c.globalAlpha=1-k;
+      parts.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vy+=.25;c.fillRect(p.x,p.y,p.s,p.s)});
+      c.globalAlpha=1;
+    }else c.clearRect(0,0,w,h);
+    requestAnimationFrame(loop);
+  }
+  if(window.ResizeObserver)new ResizeObserver(gen).observe(box);else gen();
+  if(!still)requestAnimationFrame(loop);
+})();
+
+/* Input nama (catatan pengunjung) */
+(function(){
+  var gate=document.getElementById("gate"),nm=document.getElementById("nm"),
+      err=document.getElementById("nerr"),hi=document.getElementById("hi"),chg=document.getElementById("chg");
+  function store(k,v){try{if(v===null)localStorage.removeItem(k);else if(v===undefined)return localStorage.getItem(k);else localStorage.setItem(k,v)}catch(e){}return null}
+  function log(n){
+    if(!CONFIG.logUrl)return;
+    try{if(sessionStorage.getItem("zmc_logged"))return;sessionStorage.setItem("zmc_logged","1")}catch(e){}
+    fetch(CONFIG.logUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({name:n})}).catch(function(){});
+  }
+  function enter(n){
+    store("zmc_name",n);gate.hidden=true;hi.textContent="Halo, "+n+".";chg.hidden=false;log(n);
+  }
+  function submit(){
+    var n=nm.value.trim();
+    if(n.length<2){err.textContent="Nama minimal 2 huruf.";return}
+    if(!/^[\p{L}\p{N} _.\-]+$/u.test(n)){err.textContent="Pakai huruf, angka, spasi, titik, atau garis bawah saja.";return}
+    err.textContent="";enter(n);
+  }
+  document.getElementById("go").addEventListener("click",submit);
+  nm.addEventListener("keydown",function(e){if(e.key==="Enter")submit()});
+  chg.addEventListener("click",function(){store("zmc_name",null);try{sessionStorage.removeItem("zmc_logged")}catch(e){}nm.value="";gate.hidden=false;nm.focus()});
+  var saved=store("zmc_name");
+  if(saved)enter(saved);else{gate.hidden=false}
+})();
+
+/* Status, usage, info, dan pemain */
+(function(){
+  var HOST=CONFIG.host,$=function(i){return document.getElementById(i)},
+      hist=[],checks=0,onChecks=0;
+  var ex=$("extra");
+  CONFIG.extra.forEach(function(r){
+    var a=document.createElement("dt"),b=document.createElement("dd");
+    a.textContent=r[0];b.textContent=r[1];ex.appendChild(a);ex.appendChild(b);
+  });
+
+  function set(cls,text,detail){$("status").className="status "+cls;$("stext").textContent=text;$("sdetail").textContent=detail||""}
+  function info(d){
+    var v=d.version;
+    $("i-ver").textContent=(v&&(typeof v==="string"?v:(v.name_clean||v.name)))||"-";
+    $("i-soft").textContent=d.software||"-";
+    var m=d.motd&&d.motd.clean;$("i-motd").textContent=(m&&m.join(" ").trim())||"-";
+    $("i-port").textContent=d.port||"-";
+  }
+  function players(d){
+    var p=d.players||{},ul=$("plist");ul.textContent="";
+    var list=p.list||[];
+    list.forEach(function(x){
+      var li=document.createElement("li"),b=document.createElement("b"),s=document.createElement("span"),nm=x.name||String(x);
+      b.textContent=nm.charAt(0).toUpperCase();s.textContent=nm;li.appendChild(b);li.appendChild(s);ul.appendChild(li);
+    });
+    $("pnote").textContent=!d.online?"Server sedang offline.":list.length?"":(p.online?(p.online+" pemain online, namanya tidak dibagikan server."):"Belum ada pemain online.");
+  }
+  function usage(d){
+    var p=d.players||{},n=d.online?(p.online||0):0,max=d.online?(p.max||0):0;
+    $("u-n").textContent=n;$("u-max").textContent=max||"-";
+    $("u-bar").style.width=(max?Math.round(n/max*100):0)+"%";
+    hist.push(n);if(hist.length>30)hist.shift();
+    checks++;if(d.online)onChecks++;
+    var top=Math.max(1,max,Math.max.apply(null,hist));
+    if(hist.length>1){
+      $("u-line").setAttribute("points",hist.map(function(v,i){return (2+i/(hist.length-1)*236).toFixed(1)+","+(52-v/top*48).toFixed(1)}).join(" "));
+    }
+    var t=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+    $("u-note").textContent="Dicek "+checks+" kali sejak halaman dibuka, online "+onChecks+" kali. Terakhir pukul "+t+".";
+  }
+
+  async function check(){
+    set("","Mengecek status…","");
+    try{
+      var r=await fetch("https://api.mcsrvstat.us/3/"+HOST);
+      if(!r.ok)throw new Error("http "+r.status);
+      var d=await r.json();
+      info(d);players(d);usage(d);
+      if(d.online)set("on","Online","Server menyala dan bisa dimasuki.");
+      else set("off","Offline","Server sedang mati. Nyalakan lewat Aternos, tunggu beberapa menit, lalu cek ulang.");
+    }catch(e){
+      set("","Status tidak bisa dimuat","Halaman ini harus dibuka dari hosting biasa (misalnya GitHub Pages) agar bisa mengecek status langsung.");
+    }
+  }
+
+  $("refresh").addEventListener("click",check);
+  $("copy").addEventListener("click",async function(){
+    var b=this;
+    try{await navigator.clipboard.writeText(HOST);b.textContent="Tersalin"}
+    catch(e){
+      var r=document.createRange();r.selectNodeContents($("ip"));var s=getSelection();s.removeAllRanges();s.addRange(r);
+      b.textContent="Tekan lama untuk salin";
+    }
+    setTimeout(function(){b.textContent="Salin alamat"},2000);
+  });
+  check();setInterval(check,60000);
+})();
+</script>
+</body>
+</html>
