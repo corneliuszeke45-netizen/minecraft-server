@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Server Minecraft z3ksvyy</title>
+<meta name="claude:search" content="Halaman info server Minecraft Java di Aternos dengan alamat z3ksvyy.aternos.me. Menampilkan status online atau offline, jumlah pemain, tombol salin alamat, cara bergabung, dan aturan server. Mirip halaman status server atau panel sederhana.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#dff0f7; --surface:#ffffff; --text:#1f2a1c; --muted:#5b6a56;
+  --grass:#4f9a2a; --dirt:#8a5a33; --line:#b9cfa8; --amber:#c9830a;
+  --on:#2f8a2f; --off:#a8432f; --btn-text:#ffffff;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101a14; --surface:#18271d; --text:#e6f0dc; --muted:#9db39a;
+    --grass:#6cbf3a; --dirt:#a87445; --line:#2c4331; --amber:#f2b134;
+    --on:#6fdc6f; --off:#ee7a62; --btn-text:#0f1a0f;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101a14; --surface:#18271d; --text:#e6f0dc; --muted:#9db39a;
+  --grass:#6cbf3a; --dirt:#a87445; --line:#2c4331; --amber:#f2b134;
+  --on:#6fdc6f; --off:#ee7a62; --btn-text:#0f1a0f;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 "Nunito",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:0 20px 56px}
+.strip{height:18px;background:
+  linear-gradient(var(--grass) 0 8px, var(--dirt) 8px 100%);
+  image-rendering:pixelated}
+h1,h2{font-family:"Pixelify Sans","Courier New",monospace;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(30px,8vw,46px);margin:36px 0 6px}
+h2{font-size:22px;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 28px}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:20px;margin-bottom:20px}
+.status{display:flex;align-items:center;gap:12px;font-family:"Pixelify Sans",monospace;font-size:24px;font-weight:700}
+.dot{width:16px;height:16px;background:var(--muted);flex:none}
+.status.on .dot{background:var(--on)}
+.status.off .dot{background:var(--off)}
+.detail{color:var(--muted);margin:6px 0 0}
+.ip{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ip code{flex:1 1 220px;font:600 18px "Pixelify Sans",monospace;background:var(--bg);border:2px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:nowrap}
+button,.btn{font:700 16px "Nunito",sans-serif;background:var(--grass);color:var(--btn-text);border:0;border-radius:3px;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.alt{background:transparent;color:var(--text);border:2px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+ol,ul{margin:0;padding-left:22px}
+li{margin:6px 0}
+.note{font-size:15px;color:var(--muted);margin-top:12px}
+.players{margin-top:10px;color:var(--text)}
+</style>
+</head>
+<body>
+<div class="strip" aria-hidden="true"></div>
+<div class="wrap">
+  <h1>Server Minecraft z3ksvyy</h1>
+  <p class="sub">Server Java gratis di Aternos. Nyalakan dulu, lalu masuk bareng.</p>
+
+  <section class="card" aria-live="polite">
+    <div id="status" class="status"><span class="dot"></span><span id="stext">Mengecek status…</span></div>
+    <p id="sdetail" class="detail"></p>
+    <p id="splayers" class="players"></p>
+    <div class="ip">
+      <code id="ip">z3ksvyy.aternos.me</code>
+      <button id="copy" type="button">Salin alamat</button>
+    </div>
+    <div class="row">
+      <a class="btn alt" href="https://aternos.org/servers/" target="_blank" rel="noopener">Nyalakan server</a>
+      <button id="refresh" class="btn alt" type="button" style="background:transparent;color:var(--text);border:2px solid var(--line)">Cek ulang</button>
+    </div>
+    <p class="note">Aternos mematikan server kalau kosong. Hanya pemilik akun yang bisa menyalakannya lewat tombol di atas.</p>
+  </section>
+
+  <section class="card">
+    <h2>Cara bergabung</h2>
+    <ol>
+      <li>Buka Minecraft Java Edition, pilih Multiplayer.</li>
+      <li>Klik Add Server.</li>
+      <li>Isi alamat dengan <strong>z3ksvyy.aternos.me</strong>, lalu Done.</li>
+      <li>Pastikan statusnya online, lalu klik Join Server.</li>
+    </ol>
+    <p class="note">Kalau muncul “Can’t connect”, server mungkin masih mati atau sedang antre di Aternos.</p>
+  </section>
+
+  <section class="card">
+    <h2>Aturan server</h2>
+    <ul>
+      <li>Jangan merusak atau mencuri bangunan pemain lain.</li>
+      <li>Dilarang pakai cheat atau mod curang.</li>
+      <li>Bicara yang sopan di chat.</li>
+      <li>Tanya dulu sebelum mengambil barang di peti orang lain.</li>
+    </ul>
+    <p class="note">Ubah aturan ini langsung di file HTML sesuai server kamu.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  var HOST="z3ksvyy.aternos.me";
+  var st=document.getElementById("status"), tx=document.getElementById("stext"),
+      dt=document.getElementById("sdetail"), pl=document.getElementById("splayers");
+
+  function set(cls,text,detail,players){
+    st.className="status "+cls; tx.textContent=text;
+    dt.textContent=detail||""; pl.textContent=players||"";
+  }
+
+  async function check(){
+    set("","Mengecek status…","","");
+    try{
+      var r=await fetch("https://api.mcsrvstat.us/3/"+HOST);
+      if(!r.ok) throw new Error("http "+r.status);
+      var d=await r.json();
+      if(d.online){
+        var p=d.players||{};
+        var ver=d.version||"";
+        set("on","Online",
+          "Versi "+(typeof ver==="string"?ver:(ver.name_clean||ver.name||"-")),
+          "Pemain: "+(p.online||0)+" dari "+(p.max||"?")+
+          (p.list&&p.list.length?" ("+p.list.map(function(x){return x.name||x}).join(", ")+")":""));
+      }else{
+        set("off","Offline","Server sedang mati. Nyalakan lewat Aternos, tunggu beberapa menit, lalu cek ulang.","");
+      }
+    }catch(e){
+      set("","Status tidak bisa dimuat",
+        "Halaman ini harus dibuka dari hosting biasa (misalnya GitHub Pages) agar bisa mengecek status langsung.","");
+    }
+  }
+
+  document.getElementById("refresh").addEventListener("click",check);
+  document.getElementById("copy").addEventListener("click",async function(){
+    var b=this;
+    try{ await navigator.clipboard.writeText(HOST); b.textContent="Tersalin"; }
+    catch(e){
+      var r=document.createRange(); r.selectNodeContents(document.getElementById("ip"));
+      var s=getSelection(); s.removeAllRanges(); s.addRange(r);
+      b.textContent="Tekan lama untuk salin";
+    }
+    setTimeout(function(){b.textContent="Salin alamat"},2000);
+  });
+  check();
+})();
+</script>
+</body>
+</html>
